@@ -1,0 +1,27 @@
+# Contoh jadwal cron untuk E-Kantin (Linux)
+# Salin ke crontab (`crontab -e`) lalu sesuaikan path dan user.
+#
+# Ganti:
+#   /var/www/e-kantin  -> folder aplikasi
+#   /usr/bin/php       -> lokasi PHP CLI (cek: `which php`)
+#   ekantin_user       -> user database
+#   ekantin_db         -> nama database
+
+# 1. Batalkan pesanan "menunggu" yang belum dibayar setelah 2 jam.
+#    Stok otomatis dikembalikan. Jalankan tiap 30 menit.
+*/30 * * * * cd /var/www/e-kantin && /usr/bin/php tools/expire-orders.php --hours=2 >> /var/log/e-kantin-expire.log 2>&1
+
+# 2. Backup database harian pukul 02:00, simpan 14 hari.
+#    Ganti password lewat file ~/.my.cnf agar tidak tertulis di crontab:
+#      [client]
+#      user=ekantin_user
+#      password=RAHASIA
+#      host=localhost
+0 2 * * * cd /var/www/e-kantin && mkdir -p /var/backups/e-kantin && mysqldump --defaults-extra-file=/home/USER/.my.cnf ekantin_db | gzip > /var/backups/e-kantin/db-$(date +\%F).sql.gz && find /var/backups/e-kantin -name 'db-*.sql.gz' -mtime +14 -delete
+
+# 3. Backup folder uploads harian pukul 02:15, simpan 14 hari.
+15 2 * * * cd /var/www/e-kantin && mkdir -p /var/backups/e-kantin && tar -czf /var/backups/e-kantin/uploads-$(date +\%F).tar.gz uploads && find /var/backups/e-kantin -name 'uploads-*.tar.gz' -mtime +14 -delete
+
+# 4. Ringkasan login harian ke email admin pukul 21:00.
+#    Isi MAIL_* dan LOGIN_ALERT_EMAIL di config.local.php terlebih dahulu.
+0 21 * * * cd /var/www/e-kantin && /usr/bin/php tools/login-digest.php >> /var/log/e-kantin-login.log 2>&1

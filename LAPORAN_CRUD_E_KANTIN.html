@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Penerapan Operasi CRUD pada Sistem Aplikasi Web E-Kantin</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 20mm 18mm 20mm 18mm;
+            @bottom-left {
+                content: "Laporan Penerapan CRUD — Sistem Aplikasi Web E-Kantin";
+                font-size: 8pt;
+                color: #64748b;
+            }
+            @bottom-right {
+                content: "Halaman " counter(page);
+                font-size: 8pt;
+                color: #64748b;
+            }
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1e293b;
+            background: #f8fafc;
+            line-height: 1.6;
+            font-size: 10pt;
+            margin: 0;
+            padding: 30px 20px;
+        }
+
+        .paper {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 48px 56px;
+            border-radius: 12px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+                padding: 0;
+            }
+            .paper {
+                max-width: 100%;
+                padding: 0;
+                border: none;
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+        }
+
+        .top-tag {
+            color: #dc2626;
+            font-size: 9pt;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        h1.doc-title {
+            font-size: 20pt;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.25;
+            margin: 0 0 10px 0;
+        }
+
+        p.doc-subtitle {
+            font-size: 10pt;
+            color: #475569;
+            margin: 0 0 24px 0;
+            line-height: 1.5;
+        }
+
+        h2 {
+            font-size: 13pt;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 30px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1.5px solid #e2e8f0;
+        }
+
+        h3 {
+            font-size: 11pt;
+            font-weight: 700;
+            color: #1e293b;
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+
+        p {
+            margin: 0 0 12px 0;
+            text-align: justify;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 20px 0;
+            font-size: 9pt;
+        }
+
+        th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+            text-align: left;
+            padding: 10px 12px;
+            border: 1px solid #0f172a;
+        }
+
+        td {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            vertical-align: top;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        pre {
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 12px 14px;
+            overflow-x: auto;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            font-size: 8.5pt;
+            line-height: 1.45;
+            color: #0f172a;
+            margin: 12px 0 18px 0;
+        }
+
+        code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 8.5pt;
+        }
+
+        pre code {
+            padding: 0;
+            background: none;
+            color: inherit;
+        }
+
+        .alert-box {
+            background-color: #fefce8;
+            border: 1px solid #fef08a;
+            border-left: 4px solid #eab308;
+            padding: 12px 14px;
+            border-radius: 6px;
+            margin: 16px 0;
+            font-size: 9pt;
+            color: #713f12;
+        }
+
+        .print-btn-bar {
+            max-width: 820px;
+            margin: 0 auto 16px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-print {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            font-size: 9.5pt;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+        }
+
+        .btn-print:hover {
+            background: #0369a1;
+        }
+
+        .footer-note {
+            margin-top: 40px;
+            padding-top: 12px;
+            border-top: 1px solid #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            font-size: 8pt;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="print-btn-bar no-print">
+    <span style="font-weight:600; color:#334155;">📄 Dokumen Teknis E-Kantin Siap Cetak / Simpan PDF</span>
+    <button class="btn-print" onclick="window.print()">🖨️ Cetak / Simpan ke PDF</button>
+</div>
+
+<div class="paper">
+    <div class="top-tag">Dokumentasi Teknis Rekayasa Perangkat Lunak</div>
+    <h1 class="doc-title">Laporan Penerapan Operasi CRUD pada Sistem Aplikasi Web E-Kantin</h1>
+    <p class="doc-subtitle">Analisis Arsitektur Basis Data Relasional, Alur Manipulasi Data (Create, Read, Update, Delete), Manajemen Transaksi Stok, dan Keamanan Aplikasi Berbasis PHP Native &amp; MySQL</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 32%;">Parameter Sistem</th>
+                <th style="width: 68%;">Spesifikasi Teknis Proyek</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Nama Aplikasi</strong></td>
+                <td>E-Kantin (Sistem Pemesanan Makanan Kantin Kampus Online) DOOM PWL, Farhan &amp; Fajeri</td>
+            </tr>
+            <tr>
+                <td><strong>Teknologi Backend</strong></td>
+                <td>PHP 8.0+ Native (<em>strict types</em>, ekspresi <code>match</code>, fungsi string modern)</td>
+            </tr>
+            <tr>
+                <td><strong>Basis Data &amp; Driver</strong></td>
+                <td>MySQL / MariaDB (Engine <code>InnoDB</code>, Charset <code>utf8mb4_unicode_ci</code>) via ekstensi PDO</td>
+            </tr>
+            <tr>
+                <td><strong>Entitas Utama</strong></td>
+                <td>6 Tabel Relasional (<code>kantin</code>, <code>kategori</code>, <code>users</code>, <code>menu</code>, <code>pesanan</code>, <code>pesanan_detail</code>)</td>
+            </tr>
+            <tr>
+                <td><strong>Peran Pengguna</strong></td>
+                <td>3 Peran Terpisah: Siswa (<code>siswa</code>), Pengelola Kantin (<code>kantin</code>), dan Administrator (<code>admin</code>)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>1. Pendahuluan dan Arsitektur Sistem</h2>
+    <p>Aplikasi <strong>E-Kantin</strong> merupakan sistem informasi berbasis web yang dirancang untuk mendigitalisasi proses pemesanan makanan dan minuman di lingkungan kantin kampus. Melalui platform ini, mahasiswa atau siswa dapat menelusuri katalog menu dari berbagai gerai kantin, mengelola keranjang belanja lintas kantin, melakukan pembayaran secara tunai maupun QRIS, serta memantau status penyajian makanan secara waktu nyata tanpa harus mengantre secara fisik.</p>
+    
+    <p>Secara arsitektural, aplikasi dibangun menggunakan <strong>PHP Native</strong> tanpa ketergantungan pada kerangka kerja (<em>framework</em>) eksternal, sehingga seluruh siklus hidup permintaan HTTP dan interaksi basis data dikendalikan secara eksplisit melalui pustaka <strong>PHP Data Objects (PDO)</strong>. Pendekatan ini memberikan transparansi penuh terhadap eksekusi kueri SQL, pengelolaan transaksi atomik, serta penerapan validasi keamanan pada setiap titik akhir (<em>endpoint</em>).</p>
+
+    <h3>1.1 Konfigurasi Koneksi dan Inisialisasi Basis Data Otomatis</h3>
+    <p>Seluruh konfigurasi terpusat pada berkas <code>config.php</code> yang dipanggil di awal setiap halaman aplikasi. Berkas ini menetapkan zona waktu <code>Asia/Jakarta</code>, mengonfigurasi parameter kuki sesi yang aman (<code>httponly =&gt; true</code> dan <code>samesite =&gt; 'Lax'</code>), menyinkronkan zona waktu koneksi MySQL (<code>SET time_zone = '+07:00'</code>), serta mendeteksi <code>BASE_URL</code> secara dinamis agar aplikasi dapat berjalan baik pada direktori akar maupun subdirektori peladen web.</p>
+    
+    <p>Salah satu fitur keandalan pada lapisan koneksi adalah mekanisme <em>auto-provisioning</em> basis data. Apabila peladen MySQL mengembalikan kode galat 1049 (<em>Unknown database</em>) atau database sudah ada namun tabel belum diimpor, sistem secara otomatis memanggil fungsi <code>install_database()</code> untuk mengeksekusi skema dan data awal dari berkas <code>database.sql</code>.</p>
+
+<pre><code>try {
+    $pdo = db_connect();
+    // Jika database sudah ada tetapi tabel belum dibuat, jalankan inisialisasi otomatis
+    $tableCheck = $pdo-&gt;query("SHOW TABLES LIKE 'kantin'")-&gt;fetch();
+    if (!$tableCheck) {
+        $pdo = install_database();
+    }
+} catch (PDOException $exception) {
+    $driverCode = (int) ($exception-&gt;errorInfo[1] ?? 0);
+    if ($driverCode === 1049 || str_contains($exception-&gt;getMessage(), 'Unknown database')) {
+        try {
+            $pdo = install_database();
+        } catch (Throwable $installError) {
+            db_error_page('Instalasi otomatis gagal: ' . $installError-&gt;getMessage());
+        }
+    } else {
+        db_error_page($exception-&gt;getMessage());
+    }
+}</code></pre>
+
+    <h3>1.2 Pemisahan Struktur Modul Berdasarkan Peran Pengguna</h3>
+    <p>Operasi CRUD pada E-Kantin didistribusikan ke dalam tiga ruang lingkup hak akses untuk mencegah manipulasi data lintas wewenang:</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 25%;">Peran (Role)</th>
+                <th style="width: 32%;">Direktori / Berkas Utama</th>
+                <th style="width: 43%;">Wewenang Operasi CRUD</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Publik &amp; Siswa</strong><br>(<code>siswa</code>)</td>
+                <td><code>index.php</code><br><code>register.php</code><br><code>login.php</code><br><code>keranjang.php</code><br><code>pesanan.php</code><br><code>akun.php</code></td>
+                <td>Membaca katalog menu, mendaftarkan akun siswa baru, membuat transaksi pesanan (<em>checkout</em>), memperbarui profil/kata sandi, serta membatalkan pesanan berstatus menunggu.</td>
+            </tr>
+            <tr>
+                <td><strong>Pengelola Kantin</strong><br>(<code>kantin</code>)</td>
+                <td><code>kantin/index.php</code><br><code>kantin/menu.php</code><br><code>kantin/stok.php</code><br><code>kantin/pesanan.php</code><br><code>kantin/profil.php</code></td>
+                <td>Mengelola CRUD daftar menu milik kantinnya, memperbarui stok harian, mengubah status pesanan (diproses, siap, selesai, batal), memvalidasi pelunasan, serta mengatur status buka/tutup kantin.</td>
+            </tr>
+            <tr>
+                <td><strong>Administrator</strong><br>(<code>admin</code>)</td>
+                <td><code>admin/index.php</code><br><code>admin/pengguna.php</code><br><code>admin/kantin.php</code><br><code>admin/kategori.php</code><br><code>admin/laporan.php</code></td>
+                <td>Mengelola seluruh data pengguna beserta peran aksesnya, menambah/menghapus gerai kantin, mengelola kategori makanan, serta membaca dan mengekspor laporan transaksi global ke format CSV.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>2. Desain Skema Basis Data Relasional</h2>
+    <p>Basis data <code>e_kantin</code> dirancang menggunakan enam tabel utama dengan mesin penyimpanan <strong>InnoDB</strong> untuk mendukung integritas referensial melalui kunci asing (<em>foreign key</em>) dan pemrosesan transaksi berbasis ACID (<em>Atomicity, Consistency, Isolation, Durability</em>).</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 22%;">Nama Tabel</th>
+                <th style="width: 43%;">Kolom &amp; Tipe Data Utama</th>
+                <th style="width: 35%;">Constraint &amp; Relasi Kunci Asing</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>kantin</code></td>
+                <td><code>id</code> (INT PK AUTO_INCREMENT)<br><code>nama</code> (VARCHAR 100)<br><code>deskripsi</code> (VARCHAR 255)<br><code>lokasi</code> (VARCHAR 150)<br><code>is_open</code> (TINYINT 1)<br><code>created_at</code> (TIMESTAMP)</td>
+                <td><code>PRIMARY KEY (id)</code>; menyimpan identitas fisik dan status operasional gerai kantin kampus.</td>
+            </tr>
+            <tr>
+                <td><code>kategori</code></td>
+                <td><code>id</code> (INT PK AUTO_INCREMENT)<br><code>nama</code> (VARCHAR 60)<br><code>ikon</code> (VARCHAR 10)</td>
+                <td><code>PRIMARY KEY (id)</code>; tabel referensi klasifikasi jenis makanan dan minuman.</td>
+            </tr>
+            <tr>
+                <td><code>users</code></td>
+                <td><code>id</code> (INT PK AUTO_INCREMENT)<br><code>nama</code> (VARCHAR 100)<br><code>email</code> (VARCHAR 150)<br><code>password</code> (VARCHAR 255)<br><code>role</code> (ENUM: admin, kantin, siswa)<br><code>no_hp</code> (VARCHAR 20)<br><code>kantin_id</code> (INT UNSIGNED)<br><code>created_at</code> (TIMESTAMP)</td>
+                <td><code>UNIQUE (email)</code>;<br><code>CONSTRAINT fk_users_kantin FOREIGN KEY (kantin_id) REFERENCES kantin(id) ON DELETE SET NULL</code>.</td>
+            </tr>
+            <tr>
+                <td><code>menu</code></td>
+                <td><code>id</code> (INT PK AUTO_INCREMENT)<br><code>kantin_id</code> (INT UNSIGNED)<br><code>kategori_id</code> (INT UNSIGNED)<br><code>nama</code> (VARCHAR 100)<br><code>deskripsi</code> (VARCHAR 255)<br><code>harga</code> (INT UNSIGNED)<br><code>stok</code> (INT)<br><code>emoji</code> (VARCHAR 10)<br><code>is_active</code> (TINYINT 1)<br><code>created_at</code> (TIMESTAMP)</td>
+                <td><code>CONSTRAINT fk_menu_kantin FOREIGN KEY (kantin_id) REFERENCES kantin(id) ON DELETE CASCADE</code>;<br><code>CONSTRAINT fk_menu_kategori FOREIGN KEY (kategori_id) REFERENCES kategori(id) ON DELETE SET NULL</code>.</td>
+            </tr>
+            <tr>
+                <td><code>pesanan</code></td>
+                <td><code>id</code> (INT PK AUTO_INCREMENT)<br><code>kode</code> (VARCHAR 20)<br><code>user_id</code> (INT UNSIGNED)<br><code>kantin_id</code> (INT UNSIGNED)<br><code>total</code> (INT UNSIGNED)<br><code>metode</code> (ENUM: tunai, qris)<br><code>status</code> (ENUM: menunggu, diproses, siap, selesai, dibatalkan)<br><code>status_bayar</code> (ENUM: belum, lunas)<br><code>catatan</code> (VARCHAR 255)<br><code>created_at</code> (TIMESTAMP)<br><code>updated_at</code> (TIMESTAMP)</td>
+                <td><code>UNIQUE (kode)</code>;<br><code>CONSTRAINT fk_pesanan_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE</code>;<br><code>CONSTRAINT fk_pesanan_kantin FOREIGN KEY (kantin_id) REFERENCES kantin(id) ON DELETE CASCADE</code>.</td>
+            </tr>
+            <tr>
+                <td><code>pesanan_detail</code></td>
+                <td><code>id</code> (INT PK AUTO_INCREMENT)<br><code>pesanan_id</code> (INT UNSIGNED)<br><code>menu_id</code> (INT UNSIGNED)<br><code>nama_menu</code> (VARCHAR 100)<br><code>harga</code> (INT UNSIGNED)<br><code>qty</code> (INT)<br><code>subtotal</code> (INT UNSIGNED)</td>
+                <td><code>CONSTRAINT fk_detail_pesanan FOREIGN KEY (pesanan_id) REFERENCES pesanan(id) ON DELETE CASCADE</code>;<br><code>CONSTRAINT fk_detail_menu FOREIGN KEY (menu_id) REFERENCES menu(id) ON DELETE SET NULL</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>2.1 Pola Snapshot Data pada Tabel Transaksi</h3>
+    <p>Perancangan relasi antara <code>menu</code> dan <code>pesanan_detail</code> menerapkan pola <em>historical data snapshot</em> yang sangat krusial dalam sistem transaksi e-commerce. Selain menyimpan referensi <code>menu_id</code> dengan aturan <code>ON DELETE SET NULL</code>, tabel <code>pesanan_detail</code> juga menyimpan salinan langsung nilai <code>nama_menu</code> dan <code>harga</code> pada saat transaksi checkout terjadi. Dengan demikian, apabila pengelola kantin mengubah harga menu di kemudian hari atau menghapus menu tersebut dari katalog, catatan riwayat belanja siswa dan laporan keuangan masa lalu tetap akurat dan tidak berubah.</p>
+
+    <h3>2.2 Matriks Pemetaan Operasi CRUD</h3>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 14%;">Operasi</th>
+                <th style="width: 28%;">Berkas Implementasi</th>
+                <th style="width: 25%;">Tabel Terdampak</th>
+                <th style="width: 33%;">Deskripsi Fungsional</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>CREATE</strong></td>
+                <td><code>register.php</code></td>
+                <td><code>users</code></td>
+                <td>Pendaftaran mandiri akun siswa baru dengan enkripsi kata sandi bcrypt.</td>
+            </tr>
+            <tr>
+                <td><strong>CREATE</strong></td>
+                <td><code>keranjang.php</code></td>
+                <td><code>pesanan</code>,<br><code>pesanan_detail</code></td>
+                <td>Pembuatan transaksi pesanan (dipecah otomatis per kantin) beserta rincian item dalam satu blok transaksi database.</td>
+            </tr>
+            <tr>
+                <td><strong>CREATE</strong></td>
+                <td><code>kantin/menu.php</code>,<br><code>admin/*</code></td>
+                <td><code>menu</code>, <code>kantin</code>,<br><code>kategori</code>, <code>users</code></td>
+                <td>Penambahan item menu baru oleh pengelola kantin serta penambahan entitas master oleh administrator.</td>
+            </tr>
+            <tr>
+                <td><strong>READ</strong></td>
+                <td><code>index.php</code></td>
+                <td><code>menu</code>, <code>kantin</code>,<br><code>kategori</code>, <code>pesanan_detail</code></td>
+                <td>Penampilan katalog menu aktif dengan pencarian kata kunci, filter kategori/kantin, dan pengurutan popularitas.</td>
+            </tr>
+            <tr>
+                <td><strong>READ</strong></td>
+                <td><code>login.php</code>,<br><code>akun.php</code>,<br><code>pesanan.php</code></td>
+                <td><code>users</code>, <code>pesanan</code>,<br><code>pesanan_detail</code></td>
+                <td>Verifikasi kredensial masuk, pembacaan data profil pengguna, serta pemantauan daftar dan detail status pesanan.</td>
+            </tr>
+            <tr>
+                <td><strong>UPDATE</strong></td>
+                <td><code>akun.php</code></td>
+                <td><code>users</code></td>
+                <td>Pembaruan biodata pengguna (nama, email, nomor HP) dan penggantian kata sandi akun.</td>
+            </tr>
+            <tr>
+                <td><strong>UPDATE</strong></td>
+                <td><code>keranjang.php</code>,<br><code>pesanan.php</code></td>
+                <td><code>menu</code>, <code>pesanan</code></td>
+                <td>Pengurangan stok atomik saat checkout serta perubahan status pesanan menjadi dibatalkan beserta pengembalian stok.</td>
+            </tr>
+            <tr>
+                <td><strong>UPDATE</strong></td>
+                <td><code>kantin/pesanan.php</code>,<br><code>kantin/stok.php</code></td>
+                <td><code>pesanan</code>, <code>menu</code>,<br><code>kantin</code></td>
+                <td>Pembaruan tahapan produksi pesanan, status pelunasan pembayaran, stok porsi harian, dan status buka/tutup kantin.</td>
+            </tr>
+            <tr>
+                <td><strong>DELETE</strong></td>
+                <td><code>keranjang.php</code>,<br><code>logout.php</code></td>
+                <td>Sesi HTTP (<code>$_SESSION</code>)</td>
+                <td>Penghapusan item tertentu dari keranjang belanja, pengosongan keranjang, dan penghapusan sesi masuk pengguna.</td>
+            </tr>
+            <tr>
+                <td><strong>DELETE</strong></td>
+                <td><code>kantin/menu.php</code>,<br><code>admin/*</code></td>
+                <td><code>menu</code>, <code>users</code>,<br><code>kantin</code>, <code>kategori</code></td>
+                <td>Penghapusan data master dengan proteksi integritas referensial (cascade maupun set null) dan opsi nonaktifasi (soft delete).</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>3. Implementasi Operasi CREATE (Penciptaan Data)</h2>
+    <p>Operasi Create dalam sistem E-Kantin tidak sekadar menyisipkan baris data baru ke dalam tabel, melainkan disertai rangkaian validasi bisnis, pengecekan duplikasi kunci unik, serta mekanisme atomik untuk menjaga konsistensi lintas tabel.</p>
+
+    <h3>3.1 Registrasi Pengguna Mandiri (<code>register.php</code>)</h3>
+    <p>Ketika calon pengguna berstatus siswa mengirimkan formulir pendaftaran melalui metode POST, sistem terlebih dahulu memverifikasi token CSRF (<code>csrf_verify()</code>) dan menormalisasi masukan menggunakan fungsi pembantu <code>post_str()</code>. Proses validasi dijalankan secara berlapis sebelum kueri INSERT dieksekusi:</p>
+    <ul>
+        <li><strong>Validasi Format dan Panjang Karakter:</strong> Nama lengkap wajib memiliki panjang minimal 3 karakter (<code>mb_strlen($nama) &lt; 3</code>), format alamat email diverifikasi dengan <code>FILTER_VALIDATE_EMAIL</code>, kata sandi minimal 6 karakter dan harus identik dengan kolom konfirmasi, serta nomor telepon opsional divalidasi menggunakan ekspresi reguler <code>/^[0-9+\-\s]{8,20}$/</code>.</li>
+        <li><strong>Pengecekan Keunikan Email:</strong> Karena kolom email pada tabel users memiliki batasan UNIQUE, sistem menjalankan kueri pemeriksaan awal (<code>SELECT COUNT(*) FROM users WHERE email = ?</code>) untuk memberikan pesan galat yang ramah pengguna apabila alamat email telah terdaftar.</li>
+        <li><strong>Penyimpanan Kredensial Aman &amp; Auto-Login:</strong> Kata sandi mentah tidak pernah disimpan ke basis data, melainkan di-hash menggunakan algoritma bcrypt bawaan PHP (<code>password_hash($password, PASSWORD_DEFAULT)</code>) dengan peran tetap <code>'siswa'</code>. Setelah baris tersimpan, sistem meregenerasi ID sesi (<code>session_regenerate_id(true)</code>) dan langsung mengautentikasi pengguna.</li>
+    </ul>
+
+<pre><code>if (!$errors) {
+    $stmt = $pdo-&gt;prepare(
+        "INSERT INTO users (nama, email, password, role, no_hp) VALUES (?, ?, ?, 'siswa', ?)"
+    );
+    $stmt-&gt;execute([
+        $nama,
+        $email,
+        password_hash($password, PASSWORD_DEFAULT),
+        $noHp !== '' ? $noHp : null
+    ]);
+
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = (int) $pdo-&gt;lastInsertId();
+    flash('success', 'Akun berhasil dibuat. Selamat datang, ' . $nama . '!');
+    redirect('index.php');
+}</code></pre>
+
+    <h3>3.2 Pembuatan Transaksi Pesanan dan Checkout Multi-Kantin (<code>keranjang.php</code>)</h3>
+    <p>Proses paling kompleks dalam operasi Create terjadi pada fitur checkout di berkas <code>keranjang.php</code> (ketika <code>$action === 'checkout'</code>). Siswa diperbolehkan memasukkan berbagai menu dari beberapa gerai kantin berbeda ke dalam satu keranjang sesi. Saat checkout dijalankan, sistem melakukan langkah-langkah berikut:</p>
+    <ol>
+        <li><strong>Validasi Pra-Transaksi:</strong> Memastikan setiap item dalam keranjang masih berstatus dijual (<code>is_active === 1</code>), gerai kantin terkait sedang beroperasi (<code>is_open === 1</code>), dan kuantitas pesanan tidak melebihi stok tersedia (<code>qty &lt;= stok</code>).</li>
+        <li><strong>Pemecahan Pesanan per Kantin:</strong> Fungsi <code>group_cart_by_kantin($items)</code> mengelompokkan daftar belanja berdasarkan <code>kantin_id</code>. Setiap kelompok kantin akan menghasilkan satu catatan kepala pesanan terpisah pada tabel pesanan dengan kode transaksi unik (<code>kode_pesanan()</code>) yang diverifikasi keunikannya melalui loop pemeriksaan database.</li>
+        <li><strong>Eksekusi Transaksi ACID (<code>beginTransaction</code>):</strong> Seluruh penyisipan ke tabel pesanan dan pesanan_detail serta pemotongan stok pada tabel menu dibungkus di dalam blok transaksi database. Apabila terjadi kegagalan pada salah satu item (misalnya stok habis secara bersamaan oleh pembeli lain), blok catch akan memanggil <code>$pdo-&gt;rollBack()</code> sehingga seluruh perubahan dibatalkan secara utuh.</li>
+    </ol>
+
+<pre><code>$pdo-&gt;beginTransaction();
+foreach ($groups as $group) {
+    $kode = kode_pesanan();
+    while (true) {
+        $check = $pdo-&gt;prepare('SELECT COUNT(*) FROM pesanan WHERE kode = ?');
+        $check-&gt;execute([$kode]);
+        if ((int) $check-&gt;fetchColumn() === 0) {
+            break;
+        }
+        $kode = kode_pesanan();
+    }
+
+    // 1. Insert header pesanan per kantin
+    $stmt = $pdo-&gt;prepare(
+        "INSERT INTO pesanan (kode, user_id, kantin_id, total, metode, status, status_bayar, catatan)
+         VALUES (?, ?, ?, ?, ?, 'menunggu', 'belum', ?)"
+    );
+    $stmt-&gt;execute([
+        $kode, $user['id'], $group['kantin_id'], $group['total'],
+        $metode, $catatan !== '' ? $catatan : null
+    ]);
+    $orderId = (int) $pdo-&gt;lastInsertId();
+
+    // 2. Insert setiap rincian item ke pesanan_detail & kurangi stok
+    $detailStmt = $pdo-&gt;prepare(
+        'INSERT INTO pesanan_detail (pesanan_id, menu_id, nama_menu, harga, qty, subtotal)
+         VALUES (?, ?, ?, ?, ?, ?)'
+    );
+    $stockStmt = $pdo-&gt;prepare('UPDATE menu SET stok = stok - ? WHERE id = ? AND stok &gt;= ?');
+
+    foreach ($group['items'] as $item) {
+        $stockStmt-&gt;execute([$item['qty'], $item['id'], $item['qty']]);
+        if ($stockStmt-&gt;rowCount() === 0) {
+            throw new RuntimeException('Stok ' . $item['nama'] . ' baru saja habis.');
+        }
+
+        $detailStmt-&gt;execute([
+            $orderId, $item['id'], $item['nama'],
+            $item['harga'], $item['qty'], $item['subtotal']
+        ]);
+    }
+}
+$pdo-&gt;commit();</code></pre>
+
+    <h3>3.3 Operasi Create pada Area Pengelola Kantin dan Administrator</h3>
+    <p>Selain alur sisi siswa, operasi penciptaan data juga diterapkan pada modul pengelolaan untuk mengisi data referensi sistem: pengelola kantin menambahkan daftar hidangan baru ke tabel <code>menu</code> (mencakup nama, deskripsi, kategori, harga, stok awal, ikon emoji, dan status aktif) melalui <code>kantin/menu.php</code>, sementara administrator membuat entitas gerai baru pada tabel <code>kantin</code> sekaligus mendaftarkan akun pengelolanya pada tabel <code>users</code> melalui <code>admin/kantin.php</code> serta menambah klasifikasi baru pada tabel <code>kategori</code> melalui <code>admin/kategori.php</code>.</p>
+
+    <h2>4. Implementasi Operasi READ (Pembacaan dan Kueri Data)</h2>
+    <p>Operasi Read mendominasi interaksi antarmuka E-Kantin untuk menyajikan katalog produk, memvalidasi sesi masuk, serta menampilkan riwayat transaksi secara efisien tanpa membebani peladen basis data.</p>
+
+    <h3>4.1 Katalog Menu Dinamis, Filter, dan Pengurutan Popularitas (<code>index.php</code>)</h3>
+    <p>Halaman utama <code>index.php</code> berfungsi sebagai etalase publik maupun area pemesanan siswa. Implementasi pembacaan data pada berkas ini menggabungkan penggabungan tabel (<em>SQL JOIN</em>), penyusunan klausa WHERE dinamis, serta pengurutan berbasis agregasi penjualan:</p>
+    <ul>
+        <li><strong>Penghitungan Jumlah Menu per Kategori:</strong> Daftar kategori diambil menggunakan correlated subquery untuk menampilkan jumlah menu aktif pada masing-masing kategori secara langsung:
+        <code>SELECT k.*, (SELECT COUNT(*) FROM menu m WHERE m.kategori_id = k.id AND m.is_active = 1) AS jumlah FROM kategori k ORDER BY k.nama</code>.</li>
+        <li><strong>Pencarian dan Penyaringan Multi-Parameter:</strong> Parameter kueri URL <code>q</code> (kata kunci pencarian), <code>kategori</code>, dan <code>kantin</code> dirakit ke dalam larik kondisi <code>$where</code> (dengan syarat dasar <code>m.is_active = 1</code>) beserta larik nilai <code>$params</code>. Pencarian kata kunci mencocokkan pola <code>LIKE ?</code> pada kolom nama menu, deskripsi menu, dan nama kantin secara bersamaan.</li>
+        <li><strong>Pengurutan Berbasis Ekspresi match PHP 8:</strong> Parameter <code>sort</code> dipetakan secara aman menggunakan ekspresi match (<code>termurah</code>, <code>termahal</code>, <code>nama</code>, dan default <code>populer</code>). Pada mode <code>populer</code>, kueri menghitung akumulasi kuantitas terjual dari tabel <code>pesanan_detail</code> yang berstatus selain <code>'dibatalkan'</code>.</li>
+    </ul>
+
+<pre><code>$orderBy = match ($sort) {
+    'termurah' =&gt; 'm.harga ASC, m.nama ASC',
+    'termahal' =&gt; 'm.harga DESC, m.nama ASC',
+    'nama'     =&gt; 'm.nama ASC',
+    default    =&gt; '(SELECT COALESCE(SUM(d.qty), 0) FROM pesanan_detail d
+                   JOIN pesanan p ON p.id = d.pesanan_id
+                   WHERE d.menu_id = m.id AND p.status &lt;&gt; \'dibatalkan\') DESC, m.nama ASC',
+};
+
+$sql = 'SELECT m.*, k.nama AS nama_kantin, k.lokasi, k.is_open,
+        kat.nama AS nama_kategori, kat.ikon AS ikon_kategori
+        FROM menu m
+        JOIN kantin k ON k.id = m.kantin_id
+        LEFT JOIN kategori kat ON kat.id = m.kategori_id
+        WHERE ' . implode(' AND ', $where) . '
+        ORDER BY ' . $orderBy;</code></pre>
+
+    <h3>4.2 Autentikasi Kredensial dan Pembacaan Profil (<code>login.php</code> &amp; <code>akun.php</code>)</h3>
+    <p>Pada <code>login.php</code>, operasi Read dilakukan untuk mengambil satu baris rekaman pengguna berdasarkan alamat email yang dinormalisasi ke huruf kecil (<code>SELECT * FROM users WHERE email = ? LIMIT 1</code>). Pencocokan kata sandi dilakukan di lapisan aplikasi menggunakan fungsi <code>password_verify($password, $account['password'])</code> yang tahan terhadap serangan timing attack. Setelah berhasil masuk, halaman <code>akun.php</code> memanfaatkan fungsi <code>require_login()</code> untuk memuat atribut profil pengguna aktif (termasuk relasi <code>nama_kantin</code> apabila pengguna berperan sebagai pengelola kantin).</p>
+
+    <h3>4.3 Pelacakan Status Pesanan dan Optimasi N+1 Query (<code>pesanan.php</code>)</h3>
+    <p>Berkas <code>pesanan.php</code> menangani dua mode tampilan pembacaan data: tampilan daftar seluruh pesanan siswa dan tampilan detail satu pesanan spesifik (<code>?id=...</code>). Pada tampilan daftar pesanan, pengembang menerapkan teknik optimasi kueri untuk menghindari masalah klasik <strong>N+1 Query Problem</strong>:</p>
+    <ul>
+        <li><strong>Agregasi Penghitung Tab Status:</strong> Satu kueri pengelompokan yang menggunakan prepared statement dijalankan untuk mengisi angka lencana pada seluruh tab filter (Semua, Menunggu, Diproses, Siap diambil, Selesai, Dibatalkan).</li>
+        <li><strong>Batch Fetching Rincian Item (<code>WHERE IN</code>):</strong> Alih-alih menjalankan kueri ke tabel <code>pesanan_detail</code> berulang kali di dalam perulangan <code>foreach ($orders as $order)</code>, sistem mengumpulkan seluruh ID pesanan ke dalam larik <code>$orderIds</code>, mengeksekusi satu kueri tunggal menggunakan klausa <code>IN (...)</code>, lalu memetakannya ke dalam larik asosiatif <code>$itemsByOrder</code> di memori PHP.</li>
+        <li><strong>Otorisasi Kepemilikan pada Tampilan Detail:</strong> Saat parameter <code>$_GET['id']</code> diberikan, fungsi <code>fetch_order($pdo, $orderId)</code> dan <code>fetch_order_items($pdo, $orderId)</code> dipanggil setelah memverifikasi bahwa <code>(int) $order['user_id'] === (int) $user['id']</code>, sehingga siswa tidak dapat mengintip rincian pesanan milik pengguna lain dengan memanipulasi ID pada URL.</li>
+    </ul>
+
+<pre><code>$itemsByOrder = [];
+if ($orders) {
+    $orderIds = array_map(static fn ($o) =&gt; (int) $o['id'], $orders);
+    $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+    $itemStmt = $pdo-&gt;prepare(
+        "SELECT * FROM pesanan_detail WHERE pesanan_id IN ($placeholders) ORDER BY id"
+    );
+    $itemStmt-&gt;execute($orderIds);
+    foreach ($itemStmt-&gt;fetchAll() as $item) {
+        $itemsByOrder[(int) $item['pesanan_id']][] = $item;
+    }
+}</code></pre>
+
+    <h2>5. Implementasi Operasi UPDATE (Pembaruan dan Mutasi Data)</h2>
+    <p>Operasi Update bertanggung jawab menjaga akurasi perubahan status entitas sepanjang siklus operasional kantin, mulai dari pembaruan profil pengguna, penyesuaian stok barang secara atomik, hingga transisi siklus hidup pesanan.</p>
+
+    <h3>5.1 Pembaruan Profil Pengguna dan Rotasi Kata Sandi (<code>akun.php</code>)</h3>
+    <p>Halaman pengaturan akun <code>akun.php</code> memisahkan dua jenis pembaruan melalui input tersembunyi <code>name="action"</code> pada masing-masing formulir:</p>
+    <ul>
+        <li><strong>Pembaruan Biodata (<code>action === 'profil'</code>):</strong> Memvalidasi perubahan nama, email, dan nomor telepon. Pemeriksaan keunikan email menggunakan klausa pengecualian identitas pengguna saat ini (<code>SELECT COUNT(*) FROM users WHERE email = ? AND id &lt;&gt; ?</code>) agar pengguna dapat menyimpan perubahan nama atau nomor telepon tanpa terblokir oleh alamat email miliknya sendiri. Pembaruan dieksekusi melalui kueri <code>UPDATE users SET nama = ?, email = ?, no_hp = ? WHERE id = ?</code>.</li>
+        <li><strong>Penggantian Kata Sandi (<code>action === 'password'</code>):</strong> Mewajibkan verifikasi kata sandi lama terlebih dahulu melalui <code>password_verify($current, $user['password'])</code> sebelum memperbarui kolom password dengan hasil hash baru (<code>UPDATE users SET password = ? WHERE id = ?</code>).</li>
+    </ul>
+
+    <h3>5.2 Kontrol Konkurensi Optimistis pada Pembaruan Stok (<code>keranjang.php</code>)</h3>
+    <p>Dalam lingkungan kantin kampus yang ramai, dua siswa dapat menekan tombol checkout untuk porsi makanan terakhir pada milidetik yang sama. Untuk mencegah terjadinya stok negatif (<em>overselling</em>), berkas <code>keranjang.php</code> menerapkan mekanisme Optimistic Concurrency Control langsung pada tingkat pernyataan SQL UPDATE:</p>
+
+<pre><code>$stockStmt = $pdo-&gt;prepare('UPDATE menu SET stok = stok - ? WHERE id = ? AND stok &gt;= ?');
+
+// Di dalam iterasi item checkout:
+$stockStmt-&gt;execute([$item['qty'], $item['id'], $item['qty']]);
+if ($stockStmt-&gt;rowCount() === 0) {
+    throw new RuntimeException('Stok ' . $item['nama'] . ' baru saja habis. Silakan periksa keranjang.');
+}</code></pre>
+
+    <p>Klausa kondisi <code>AND stok &gt;= ?</code> memastikan mesin basis data InnoDB hanya mengurangi kolom stok apabila sisa stok aktual masih mencukupi. Apabila transaksi lain telah lebih dahulu mengurangi stok hingga di bawah <code>$item['qty']</code>, perintah UPDATE tidak akan mengubah baris mana pun (<code>$stockStmt-&gt;rowCount() === 0</code>), sehingga sistem langsung melempar pengecualian dan membatalkan seluruh transaksi checkout.</p>
+
+    <h3>5.3 Pembatalan Pesanan dan Restorasi Stok (<code>pesanan.php</code>)</h3>
+    <p>Siswa diberikan hak untuk membatalkan pesanan melalui aksi POST dengan <code>action === 'cancel'</code> di berkas <code>pesanan.php</code>. Sistem membatasi operasi ini secara ketat dengan memeriksa dua syarat: pesanan memang milik siswa yang sedang masuk, dan status pesanan masih berada pada tahap awal (<code>$order['status'] === 'menunggu'</code>). Jika valid, fungsi <code>cancel_order($pdo, $order)</code> mengubah kolom status pada tabel pesanan menjadi <code>'dibatalkan'</code> sekaligus menambahkan kembali kuantitas item ke kolom <code>stok</code> pada tabel <code>menu</code>.</p>
+
+    <h3>5.4 Transisi Siklus Hidup Pesanan dan Operasional Kantin</h3>
+    <p>Pada sisi pengelola kantin (<code>kantin/pesanan.php</code>, <code>kantin/stok.php</code>, dan <code>kantin/profil.php</code>), operasi Update menggerakkan alur produksi makanan secara berurutan dari status <code>menunggu</code> &rarr; <code>diproses</code> &rarr; <code>siap</code> &rarr; <code>selesai</code>, mengubah penanda <code>status_bayar</code> dari belum menjadi lunas saat transaksi diselesaikan, memperbarui jumlah porsi harian maupun status ketersediaan menu (<code>is_active</code>), serta mengatur sakelar operasional gerai (<code>kantin.is_open</code>).</p>
+
+    <h2>6. Implementasi Operasi DELETE (Penghapusan Data)</h2>
+    <p>Operasi Delete pada aplikasi E-Kantin dirancang secara hati-hati dengan membedakan antara penghapusan data sementara pada memori sesi, penghapusan permanen (<em>hard delete</em>), dan penonaktifan logis (<em>soft delete</em>) guna melindungi jejak audit transaksi.</p>
+
+    <h3>6.1 Penghapusan Item Keranjang Sesi dan Terminasi Sesi Masuk</h3>
+    <p>Sebelum pesanan dikonfirmasi ke dalam basis data, seluruh item belanja disimpan sementara pada struktur sesi server. Pada berkas <code>keranjang.php</code>, terdapat tiga mekanisme penghapusan sesi:</p>
+    <ul>
+        <li><strong>Penghapusan Item Tunggal (<code>action === 'remove'</code>):</strong> Memanggil <code>cart_set((int) ($_POST['menu_id'] ?? 0), 0)</code> untuk menghapus entri menu tertentu dari keranjang belanja siswa.</li>
+        <li><strong>Pengosongan Seluruh Keranjang (<code>action === 'clear'</code>):</strong> Memanggil <code>cart_clear()</code> untuk menghapus seluruh daftar belanja sekaligus.</li>
+        <li><strong>Pembersihan Otomatis Item Kedaluwarsa:</strong> Saat siswa menekan tombol pengurangan kuantitas (<code>action === 'update'</code> dengan <code>delta = -1</code>) hingga nilai mencapai nol, atau ketika menu terkait telah dihapus oleh pengelola kantin dari basis data, item tersebut otomatis dikeluarkan dari keranjang sesi.</li>
+    </ul>
+    <p>Sementara itu, proses keluar sistem pada <code>logout.php</code> menghapus identitas terautentikasi melalui <code>unset($_SESSION['user_id'])</code> diikuti pemanggilan <code>session_regenerate_id(true)</code> untuk mencegah serangan pembajakan sesi (<em>session fixation</em>).</p>
+
+    <h3>6.2 Komparasi Hard Delete, Soft Delete, dan Cascading Integrity</h3>
+    <p>Pada tingkat basis data relasional (<code>database.sql</code>) serta modul administrasi (<code>kantin/menu.php</code>, <code>admin/pengguna.php</code>, <code>admin/kantin.php</code>, dan <code>admin/kategori.php</code>), penghapusan rekaman diatur oleh kebijakan kunci asing yang terstruktur:</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 25%;">Strategi Penghapusan</th>
+                <th style="width: 35%;">Implementasi pada Skema / Kode</th>
+                <th style="width: 40%;">Dampak terhadap Integritas Data</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Soft Delete</strong><br>(Penonaktifan Logis)</td>
+                <td>Kolom <code>menu.is_active = 0</code><br>(diatur melalui <code>kantin/stok.php</code> &amp; <code>kantin/menu.php</code>)</td>
+                <td>Menyembunyikan menu dari katalog publik (<code>WHERE m.is_active = 1</code>) tanpa menghapus rekaman fisik, sehingga menu dapat diaktifkan kembali sewaktu-waktu.</td>
+            </tr>
+            <tr>
+                <td><strong>Hard Delete + SET NULL</strong><br>(Pelestarian Riwayat)</td>
+                <td><code>fk_detail_menu</code> (<code>ON DELETE SET NULL</code>),<br><code>fk_menu_kategori</code>,<br><code>fk_users_kantin</code></td>
+                <td>Saat menu dihapus permanen dari tabel <code>menu</code>, kolom <code>menu_id</code> pada <code>pesanan_detail</code> berubah menjadi NULL, namun kolom snapshot <code>nama_menu</code> dan <code>harga</code> tetap utuh untuk laporan keuangan.</td>
+            </tr>
+            <tr>
+                <td><strong>Hard Delete + CASCADE</strong><br>(Pembersihan Turunan)</td>
+                <td><code>fk_menu_kantin</code>,<br><code>fk_pesanan_user</code>,<br><code>fk_pesanan_kantin</code>,<br><code>fk_detail_pesanan</code> (<code>ON DELETE CASCADE</code>)</td>
+                <td>Menghapus data induk (misalnya penghapusan gerai kantin oleh administrator) akan otomatis membersihkan seluruh menu dan pesanan turunan agar tidak meninggalkan data yatim (<em>orphan records</em>).</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="alert-box">
+        <strong>💡 Catatan Desain Basis Data:</strong> Kombinasi <code>ON DELETE SET NULL</code> pada <code>pesanan_detail.menu_id</code> dengan penyimpanan kolom snapshot (<code>nama_menu</code> dan <code>harga</code>) merupakan praktik terbaik dalam rekayasa sistem transaksi. Desain ini menjamin operasi DELETE pada katalog produk tidak pernah merusak akurasi pembukuan historis.
+    </div>
+
+    <h2>7. Analisis Keamanan Lapisan CRUD dan Kesimpulan</h2>
+    <p>Setiap operasi manipulasi data dalam proyek E-Kantin dilindungi oleh mekanisme pertahanan berlapis (<em>defense-in-depth</em>) untuk memitigasi kerentanan umum aplikasi web:</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 25%;">Vektor Ancaman</th>
+                <th style="width: 35%;">Mekanisme Mitigasi di Kode</th>
+                <th style="width: 40%;">Penerapan pada Operasi CRUD</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>SQL Injection</strong></td>
+                <td>Prepared Statements dengan parameter binding (<code>$pdo-&gt;prepare()</code> &amp; <code>execute([...])</code>)</td>
+                <td>Diterapkan secara konsisten pada seluruh kueri pencarian (<code>LIKE</code>), filter dinamis, INSERT, UPDATE, hingga klausa WHERE IN.</td>
+            </tr>
+            <tr>
+                <td><strong>Cross-Site Request Forgery (CSRF)</strong></td>
+                <td>Token kriptografis sesi via <code>csrf_field()</code> dan verifikasi <code>csrf_verify()</code></td>
+                <td>Wajib divalidasi di baris pertama setiap pengendali <code>$_SERVER['REQUEST_METHOD'] === 'POST'</code> (registrasi, login, checkout, update akun, pembatalan).</td>
+            </tr>
+            <tr>
+                <td><strong>Cross-Site Scripting (Stored XSS)</strong></td>
+                <td>Fungsi sanitasi keluaran HTML <code>e(...)</code> pada seluruh antarmuka</td>
+                <td>Melindungi tampilan dari muatan skrip berbahaya yang disisipkan melalui input nama pengguna, deskripsi menu, maupun catatan pesanan.</td>
+            </tr>
+            <tr>
+                <td><strong>Broken Access Control</strong></td>
+                <td>Fungsi penjaga peran <code>require_login()</code>, <code>require_role()</code>, dan validasi ID pemilik</td>
+                <td>Mencegah pengguna non-siswa melakukan checkout serta mencegah siswa mengakses atau membatalkan pesanan milik akun lain.</td>
+            </tr>
+            <tr>
+                <td><strong>Race Condition Stok</strong></td>
+                <td>Transaksi database ACID (<code>beginTransaction</code>) dan kondisional <code>WHERE stok &gt;= ?</code></td>
+                <td>Menjamin konsistensi antara jumlah pesanan yang tercatat dan sisa stok fisik menu saat terjadi transaksi bersamaan.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>7.1 Kesimpulan</h3>
+    <p>Berdasarkan hasil analisis menyeluruh terhadap arsitektur basis data dan implementasi kode sumber, penerapan operasi CRUD (Create, Read, Update, Delete) pada proyek <strong>E-Kantin</strong> telah dirancang secara matang, terstruktur, dan berorientasi pada keandalan transaksi. Pemisahan tanggung jawab berdasarkan peran pengguna (siswa, pengelola kantin, dan admin) berjalan selaras dengan relasi enam tabel basis data InnoDB.</p>
+    
+    <p>Keunggulan teknis utama pada implementasi CRUD proyek ini terletak pada penerapan transaksi ACID saat pemecahan pesanan lintas kantin, kontrol konkurensi optimistis dalam pemotongan stok, optimasi kueri WHERE IN untuk menghindari <em>N+1 query</em>, serta penggunaan pola <em>data snapshot</em> yang menjaga keutuhan riwayat transaksi meskipun data master mengalami perubahan atau penghapusan.</p>
+
+    <div class="footer-note">
+        <span>Laporan Penerapan CRUD — Sistem Aplikasi Web E-Kantin</span>
+        <span>Dokumentasi Teknis Rekayasa Perangkat Lunak</span>
+    </div>
+</div>
+
+</body>
+</html>

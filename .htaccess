@@ -1,0 +1,38 @@
+# Nonaktifkan directory listing agar isi folder tidak bisa dilihat lewat browser
+Options -Indexes
+
+# Blokir akses langsung ke file sensitif dan file konfigurasi
+<FilesMatch "(?i)\.(sql|md|bat|ps1|exe|log|json|lock|ini|env|bak|sh|conf|pem|key|crt|p12|zip|tar|gz)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Blokir akses langsung ke file konfigurasi dan file tersembunyi (seperti .htaccess, .git, .vscode)
+<FilesMatch "^(\.|config(\.local(\.example)?)?\.php$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Blokir akses ke folder internal jika mod_rewrite aktif
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(includes|tools|backup-mockup|deploy|dist|backups|E-kantin|\.vscode)(/|$) - [F,L,NC]
+    RewriteRule ^LAPORAN_ - [F,L,NC]
+</IfModule>
+
+# Header keamanan dasar
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
