@@ -1,0 +1,68 @@
+﻿================================================================
+  TES REST API E-KANTIN - MODUL MENU (LARAVEL + SANCTUM)
+  Waktu: 2026-12-18 18:54:05
+================================================================
+[OK] Atribut ReadOnly folder cache/storage sudah dirapikan.
+[OK] MySQL E-Kantin sudah jalan di 127.0.0.1:3307.
+[OK] Server sudah jalan di http://127.0.0.1:8001 (dipakai yang ada).
+
+Base URL : http://127.0.0.1:8001/api
+Email tes: api.uji.20261218185408@ekantin.test
+
+ 1. [LULUS] GET /api/menus (publik) -> HTTP 200 (harus 200)
+     {"data":[{"id":1,"kantin_id":1,"kategori_id":1,"nama":"Nasi Ayam Geprek","deskripsi":"Ayam crispy dengan sambal bawang pedas, plus nasi hangat.","harga":15000,"stok":40,"emoji":"\ud83c\udf57","gambar"...
+     Jumlah menu awal: 12
+ 2. [LULUS] GET /api/menus/1 -> HTTP 200 (harus 200)
+     {"data":{"id":1,"kantin_id":1,"kategori_id":1,"nama":"Nasi Ayam Geprek","deskripsi":"Ayam crispy dengan sambal bawang pedas, plus nasi hangat.","harga":15000,"stok":40,"emoji":"\ud83c\udf57","gambar":...
+ 3. [LULUS] POST /api/register (valid) -> HTTP 201 (harus 201)
+     {"message":"Registrasi berhasil","data":{"id":15,"nama":"Mahasiswa PWL","email":"api.uji.20261218185408@ekantin.test","role":"siswa","is_active":true,"no_hp":null,"kantin_id":null,"created_at":"2026-1...
+ 4. [LULUS] POST /api/register (email duplikat) -> HTTP 422 (harus 422)
+     {"message":"Email sudah terdaftar.","errors":{"email":["Email sudah terdaftar."]}}
+ 5. [LULUS] POST /api/login (benar) -> HTTP 200 (harus 200)
+     {"message":"Login berhasil","token_type":"Bearer","access_token":"[token-disembunyikan]","user":{"id":15,"nama":"Mahasiswa PWL","email":"api.uji.20261218185408@ekantin.test","role":"siswa","is_active"...
+     Token tidak ditampilkan di log.
+ 6. [LULUS] POST /api/login (password salah) -> HTTP 401 (harus 401)
+     {"message":"Email atau password salah"}
+ 7. [LULUS] GET /api/profile (token valid) -> HTTP 200 (harus 200)
+     {"data":{"id":15,"nama":"Mahasiswa PWL","email":"api.uji.20261218185408@ekantin.test","role":"siswa","is_active":true,"no_hp":null,"kantin_id":null,"created_at":"2026-12-18T11:54:13.000000Z","updated_...
+ 8. [LULUS] GET /api/profile (tanpa token) -> HTTP 401 (harus 401)
+     {"message":"Unauthenticated."}
+ 9. [LULUS] GET /api/profile (token palsu) -> HTTP 401 (harus 401)
+     {"message":"Unauthenticated."}
+10. [LULUS] POST /api/menus (tanpa token) -> HTTP 401 (harus 401)
+     {"message":"Unauthenticated."}
+11. [LULUS] POST /api/menus (valid) -> HTTP 201 (harus 201)
+     {"data":{"id":16,"kantin_id":1,"kategori_id":1,"nama":"[TES API] Nasi Uji Otomatis","deskripsi":"Menu uji coba otomatis","harga":12000,"stok":10,"emoji":"\ud83c\udf7d\ufe0f","gambar":null,"is_active":...
+     ID menu baru: 16
+12. [LULUS] POST /api/menus (input tidak valid) -> HTTP 422 (harus 422)
+     {"message":"Kantin tidak ditemukan. (and 3 more errors)","errors":{"kantin_id":["Kantin tidak ditemukan."],"nama":["Nama menu wajib diisi."],"harga":["Harga harus lebih dari 0."],"stok":["Stok tidak b...
+     Error validasi: kantin_id, nama, harga, stok.
+13. [LULUS] Jumlah menu tidak bertambah setelah 422 -> HTTP 200 (harus 200)
+     {"data":[{"id":1,"kantin_id":1,"kategori_id":1,"nama":"Nasi Ayam Geprek","deskripsi":"Ayam crispy dengan sambal bawang pedas, plus nasi hangat.","harga":15000,"stok":40,"emoji":"\ud83c\udf57","gambar"...
+     Jumlah: 13
+14. [LULUS] GET /api/menus/16 -> HTTP 200 (harus 200)
+     {"data":{"id":16,"kantin_id":1,"kategori_id":1,"nama":"[TES API] Nasi Uji Otomatis","deskripsi":"Menu uji coba otomatis","harga":12000,"stok":10,"emoji":"\ud83c\udf7d\ufe0f","gambar":null,"is_active":...
+15. [LULUS] PUT /api/menus/16 -> HTTP 200 (harus 200)
+     {"data":{"id":16,"kantin_id":2,"kategori_id":2,"nama":"[TES API] Nasi Uji (PUT)","deskripsi":"Diubah lewat PUT","harga":15000,"stok":7,"emoji":"\ud83c\udf7d\ufe0f","gambar":null,"is_active":false,"cre...
+16. [LULUS] PATCH /api/menus/16 (parsial) -> HTTP 200 (harus 200)
+     {"data":{"id":16,"kantin_id":2,"kategori_id":2,"nama":"[TES API] Nasi Uji (PUT)","deskripsi":"Diubah lewat PUT","harga":15000,"stok":9,"emoji":"\ud83c\udf7d\ufe0f","gambar":null,"is_active":false,"cre...
+     Hanya stok berubah; field lain tetap.
+17. [LULUS] PATCH /api/menus/{id} (harga negatif) -> HTTP 422 (harus 422)
+     {"message":"Harga harus lebih dari 0.","errors":{"harga":["Harga harus lebih dari 0."]}}
+18. [LULUS] GET /api/menus/16 (setelah update) -> HTTP 200 (harus 200)
+     {"data":{"id":16,"kantin_id":2,"kategori_id":2,"nama":"[TES API] Nasi Uji (PUT)","deskripsi":"Diubah lewat PUT","harga":15000,"stok":9,"emoji":"\ud83c\udf7d\ufe0f","gambar":null,"is_active":false,"cre...
+19. [LULUS] DELETE /api/menus/16 -> HTTP 204 (harus 204)
+     
+20. [LULUS] GET /api/menus/16 (terhapus) -> HTTP 404 (harus 404)
+     {"message":"Data tidak ditemukan"}
+21. [LULUS] GET /api/menus/99999 (tidak ada) -> HTTP 404 (harus 404)
+     {"message":"Data tidak ditemukan"}
+22. [LULUS] POST /api/logout -> HTTP 200 (harus 200)
+     {"message":"Logout berhasil"}
+23. [LULUS] GET /api/profile (token setelah logout) -> HTTP 401 (harus 401)
+     {"message":"Unauthenticated."}
+[OK] Akun & menu tes sudah dihapus dari database.
+
+================================================================
+  HASIL: SEMUA LULUS (23/23 skenario)
+================================================================

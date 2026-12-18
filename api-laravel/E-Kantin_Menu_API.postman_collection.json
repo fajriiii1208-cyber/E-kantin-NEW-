@@ -1,0 +1,606 @@
+﻿{
+  "info": {
+    "_postman_id": "e4b1a7b0-6f3e-4d1a-9d0e-1a2b3c4d5e6f",
+    "name": "E-Kantin Menu API (Laravel Sanctum)",
+    "description": "Koleksi pengujian REST API modul Menu E-Kantin (Laravel 12 + Sanctum). Jalankan folder secara berurutan: 1. Auth, 2. Menus (Public), 3. Menus (Protected), 4. Logout.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Auth (Register, Login, Profile)",
+      "item": [
+        {
+          "name": "Register (valid)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('test_email', 'postman.' + Date.now() + '@ekantin.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Pesan registrasi berhasil', () => pm.expect(json.message).to.eql('Registrasi berhasil'));",
+                  "pm.test('Email tersimpan sesuai', () => pm.expect(json.data.email).to.eql(pm.collectionVariables.get('test_email')));",
+                  "pm.test('Role default siswa', () => pm.expect(json.data.role).to.eql('siswa'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Mahasiswa PWL\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/register"
+          }
+        },
+        {
+          "name": "Register (email duplikat)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422 Unprocessable Content', () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test('Error pada field email', () => pm.expect(json.errors).to.have.property('email'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Mahasiswa PWL\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/register"
+          }
+        },
+        {
+          "name": "Login (password salah)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "const json = pm.response.json();",
+                  "pm.test('Pesan kredensial salah', () => pm.expect(json.message).to.eql('Email atau password salah'));",
+                  "pm.test('Tidak ada access_token', () => pm.expect(json).to.not.have.property('access_token'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"salahbanget\"\n}"
+            },
+            "url": "{{base_url}}/login"
+          }
+        },
+        {
+          "name": "Login (benar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Token bertipe Bearer', () => pm.expect(json.token_type).to.eql('Bearer'));",
+                  "pm.test('access_token tersedia', () => pm.expect(json.access_token).to.be.a('string').and.not.empty);",
+                  "if (json.access_token) { pm.collectionVariables.set('token', json.access_token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/login"
+          }
+        },
+        {
+          "name": "Profile (token valid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Email user sesuai', () => pm.expect(json.data.email).to.eql(pm.collectionVariables.get('test_email')));",
+                  "pm.test('Password tidak ikut dikirim', () => pm.expect(json.data).to.not.have.property('password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/profile"
+          }
+        },
+        {
+          "name": "Profile (tanpa token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test('Pesan Unauthenticated', () => pm.expect(pm.response.json().message).to.eql('Unauthenticated.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/profile"
+          }
+        },
+        {
+          "name": "Profile (token palsu)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer 999|tokenpalsusekali" }
+            ],
+            "url": "{{base_url}}/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Menus (Public)",
+      "item": [
+        {
+          "name": "GET daftar menu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('data berupa array', () => pm.expect(json.data).to.be.an('array'));",
+                  "pm.test('Data menu tersedia', () => pm.expect(json.data.length).to.be.above(0));",
+                  "pm.test('Field menu lengkap', () => { const m = json.data[0]; pm.expect(m).to.have.all.keys('id','kantin_id','kategori_id','nama','deskripsi','harga','stok','emoji','gambar','is_active','created_at','updated_at'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/menus"
+          }
+        },
+        {
+          "name": "GET detail menu 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('id menu = 1', () => pm.expect(pm.response.json().data.id).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/menus/1"
+          }
+        },
+        {
+          "name": "GET filter menu kantin 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Semua menu milik kantin 1', () => { json.data.forEach(m => pm.expect(m.kantin_id).to.eql(1)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/menus?kantin_id=1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Menus (Protected - Bearer Token)",
+      "item": [
+        {
+          "name": "POST menu tanpa token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kantin_id\": 1,\n  \"nama\": \"[TES API] Tanpa Token\",\n  \"harga\": 10000,\n  \"stok\": 5\n}"
+            },
+            "url": "{{base_url}}/menus"
+          }
+        },
+        {
+          "name": "POST menu valid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('id menu baru tersedia', () => pm.expect(json.data.id).to.be.a('number'));",
+                  "if (json.data && json.data.id) { pm.collectionVariables.set('menu_id', json.data.id); }",
+                  "pm.test('Nama menu sesuai', () => pm.expect(json.data.nama).to.eql('[TES API] Menu Postman'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kantin_id\": 1,\n  \"kategori_id\": 1,\n  \"nama\": \"[TES API] Menu Postman\",\n  \"deskripsi\": \"Dibuat lewat Postman\",\n  \"harga\": 12000,\n  \"stok\": 10,\n  \"is_active\": true\n}"
+            },
+            "url": "{{base_url}}/menus"
+          }
+        },
+        {
+          "name": "POST menu invalid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422 Unprocessable Content', () => pm.response.to.have.status(422));",
+                  "const errors = pm.response.json().errors;",
+                  "pm.test('Error kantin_id, nama, harga, stok', () => { pm.expect(errors).to.have.property('kantin_id'); pm.expect(errors).to.have.property('nama'); pm.expect(errors).to.have.property('harga'); pm.expect(errors).to.have.property('stok'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kantin_id\": 99999,\n  \"nama\": \"\",\n  \"harga\": 0,\n  \"stok\": -5\n}"
+            },
+            "url": "{{base_url}}/menus"
+          }
+        },
+        {
+          "name": "GET menu baru",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Nama menu sesuai', () => pm.expect(pm.response.json().data.nama).to.eql('[TES API] Menu Postman'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/menus/{{menu_id}}"
+          }
+        },
+        {
+          "name": "PUT menu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Semua field berubah sesuai PUT', () => { pm.expect(d.nama).to.eql('[TES API] Menu Postman (PUT)'); pm.expect(d.kantin_id).to.eql(2); pm.expect(d.kategori_id).to.eql(2); pm.expect(d.harga).to.eql(15000); pm.expect(d.stok).to.eql(7); pm.expect(d.is_active).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kantin_id\": 2,\n  \"kategori_id\": 2,\n  \"nama\": \"[TES API] Menu Postman (PUT)\",\n  \"deskripsi\": \"Diubah lewat PUT\",\n  \"harga\": 15000,\n  \"stok\": 7,\n  \"is_active\": false\n}"
+            },
+            "url": "{{base_url}}/menus/{{menu_id}}"
+          }
+        },
+        {
+          "name": "PATCH menu (stok)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Hanya stok berubah', () => { pm.expect(d.stok).to.eql(9); pm.expect(d.nama).to.eql('[TES API] Menu Postman (PUT)'); pm.expect(d.harga).to.eql(15000); pm.expect(d.kantin_id).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stok\": 9\n}"
+            },
+            "url": "{{base_url}}/menus/{{menu_id}}"
+          }
+        },
+        {
+          "name": "PATCH menu invalid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422 Unprocessable Content', () => pm.response.to.have.status(422));",
+                  "pm.test('Error pada field harga', () => pm.expect(pm.response.json().errors).to.have.property('harga'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"harga\": -100\n}"
+            },
+            "url": "{{base_url}}/menus/{{menu_id}}"
+          }
+        },
+        {
+          "name": "DELETE menu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/menus/{{menu_id}}"
+          }
+        },
+        {
+          "name": "GET menu terhapus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('Pesan data tidak ditemukan', () => pm.expect(pm.response.json().message).to.eql('Data tidak ditemukan'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/menus/{{menu_id}}"
+          }
+        },
+        {
+          "name": "GET menu tidak ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/menus/99999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Logout & Revokasi Token",
+      "item": [
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Pesan logout berhasil', () => pm.expect(pm.response.json().message).to.eql('Logout berhasil'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/logout"
+          }
+        },
+        {
+          "name": "Profile setelah logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/profile"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8001/api" },
+    { "key": "token", "value": "" },
+    { "key": "menu_id", "value": "" },
+    { "key": "test_email", "value": "" }
+  ]
+}
+
